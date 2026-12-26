@@ -19,9 +19,22 @@ Metal and magnets in the car shift and stretch the compass readings (blue). An e
 
 ![Compass readings before and after calibration](docs/compass-calibration.png)
 
-The path from the IMU (blue) next to the GPS path (orange). The IMU follows the first turns and then drifts away, because small errors in heading and speed add up:
+The gyro is smooth but slowly drifts, and the compass is noisy but does not drift. A complementary filter takes the fast changes from the gyro and the slow ones from the compass:
+
+![Heading from the compass and from the gyro](docs/heading.png)
+
+The path from the IMU (blue) next to the GPS path (orange). The start direction comes from GPS, over the first 40 seconds of driving:
 
 ![IMU path and GPS path](docs/dead-reckoning.png)
+
+| | IMU | GPS |
+|---|---|---|
+| Distance driven | 3,764 m | 3,267 m |
+| Gap between the two paths | 134 m median, 316 m at most, 154 m at the end | |
+
+The shape of the drive is there, but the scale is off. The IMU overestimates the speed on some stretches, because small errors in the acceleration add up when it is integrated. The filter's cutoff (0.0005 Hz) was chosen by comparing with GPS on this same drive.
+
+The notebook was corrected in December 2026: the compass had the opposite sign to the gyro, heading and speed were 25 seconds apart, the path formula was wrong, and the GPS distance was counted at half its length. The [2023 report](gps-imu-dead-reckoning/analysis/_Lab-4%20Report.pdf) still shows the old results.
 
 ## RTK GNSS
 
