@@ -37,7 +37,6 @@ def to_quat_client(yaw,pitch,roll):
 
 def imu_driver(serial_data):
     publish=rospy.Publisher('imu',Vectornav,queue_size=10)
-    rospy.init_node('imu_driver',anonymous=True)
     service=rospy.Service('convert_to_quaternion',convert_to_quaternion,handle_convert_quat)
     while not rospy.is_shutdown():
         splitted=serial_data.readline().decode().replace("$","").replace("\r\n","").replace("\x00","").split('*')
@@ -94,7 +93,8 @@ def imu_driver(serial_data):
       
         
 if __name__== '__main__':
-    port=rospy.get_param('/imu/port')
+    rospy.init_node('imu_driver',anonymous=True)
+    port=rospy.get_param('~port')
     serial_data=serial.Serial(port,115200)
     set_config(serial_data)
     try:

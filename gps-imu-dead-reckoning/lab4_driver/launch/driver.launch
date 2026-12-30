@@ -1,4 +1,10 @@
 <launch>
-  <include file = "$(find gps_driver)/launch/driver.launch"/>
-  <include file = "$(find imu_driver)/launch/driver.launch"/>
+  <arg name="gps_port" default="/dev/ttyUSB0"/>
+  <arg name="imu_port" default="/dev/ttyUSB1"/>
+  <include file="$(find gps_driver)/launch/driver.launch">
+    <arg name="port" value="$(arg gps_port)"/>
+  </include>
+  <include file="$(find imu_driver)/launch/driver.launch">
+    <arg name="port" value="$(arg imu_port)"/>
+  </include>
 </launch>

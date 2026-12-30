@@ -55,6 +55,8 @@
   <build_export_depend>rospy</build_export_depend>
   <exec_depend>roscpp</exec_depend>
   <exec_depend>rospy</exec_depend>
+  <exec_depend>gps_driver</exec_depend>
+  <exec_depend>imu_driver</exec_depend>
 
 
   <!-- The export tag contains other, unspecified, tags -->

@@ -103,7 +103,18 @@ find_package(catkin REQUIRED COMPONENTS
 ## LIBRARIES: libraries you create in this project that dependent projects also need
 ## CATKIN_DEPENDS: catkin_packages dependent projects also need
 ## DEPENDS: system dependencies of this project that dependent projects also need
+add_message_files(
+  FILES
+  gps_msg.msg
+)
+
+generate_messages(
+  DEPENDENCIES
+  std_msgs
+)
+
 catkin_package(
+  CATKIN_DEPENDS message_runtime rospy std_msgs
 #  INCLUDE_DIRS include
 #  LIBRARIES gnss_driver
 #  CATKIN_DEPENDS roscpp rospy std_msgs
@@ -205,3 +216,8 @@ include_directories(
 
 ## Add folders to be run by python nosetests
 # catkin_add_nosetests(test)
+
+catkin_install_python(PROGRAMS
+  python/driver.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)

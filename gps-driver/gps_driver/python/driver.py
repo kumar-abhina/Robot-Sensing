@@ -43,7 +43,7 @@ class gps_parser():
     R = 6378137
 
     ZONE_LETTERS = "CDEFGHJKLMNPQRSTUVWXX"
-    GPGGA_DATA_POSITIONS = [1,2,3,4,5,7,9]
+    GPGGA_DATA_POSITIONS = [1,2,3,4,5,7,8,9]
     
     
     def __init__(self,
@@ -114,6 +114,7 @@ class gps_parser():
             gps_data.Latitude = self.latitude
             gps_data.Longitude = self.longitude
             gps_data.Altitude = self.altitude
+            gps_data.HDOP = self.HDOP
 
             gps_data.UTM_easting = self.UTMEasting
             gps_data.UTM_northing = self.UTMNorthing

@@ -7,10 +7,7 @@ Original file is located at
     https://colab.research.google.com/drive/145-6FoGRj6bOnLQ_QBrGvjkOK2Slm-TD
 """
 
-# pip install bagpy
 
-import bagpy
-from bagpy import bagreader
 import pandas as pd
 import seaborn as sea
 import matplotlib.pyplot as plt
@@ -22,29 +19,13 @@ import random
 from scipy.optimize import curve_fit
 from numpy import arange
 
-# pip install pyproj
 import pyproj
 
-#reading the data from bag file and converting into the panda data frame librabry
-# movbgfree=bagreader('/home/abhinav/catkin_ws/src/LAB1/src/data/walking_data.bag')
-# statbgfree=bagreader('/home/abhinav/catkin_ws/src/LAB1/src/data/stationary_data.bag')
-# movbgoccl=bagreader('/home/abhinav/catkin_ws/src/LAB1/src/data/walking_data.bag')
-# statbgoccl=bagreader('/home/abhinav/catkin_ws/src/LAB1/src/data/stationary_data_afternoon.bag')
-
-movbgfree=bagreader('../data/walking_data.bag')
-statbgfree=bagreader('../data/stationary_data.bag')
-movbgoccl=bagreader('../data/Moving_occluded.bag')
-statbgoccl=bagreader('../data/stationary_data_occ.bag')
-
-movfree = movbgfree.message_by_topic('/gps')
-statfree = statbgfree.message_by_topic('/gps')
-movoccl = movbgoccl.message_by_topic('/gps')
-statoccl = statbgoccl.message_by_topic('/gps')
 
 df_movefree = pd.read_csv('../data/walking_data/gps.csv')
 df_statfree = pd.read_csv('../data/stationary_data/gps.csv')
 
-df_moveoccl = pd.read_csv('../data/Moving_occluded/gps.csv')
+df_moveoccl = pd.read_csv('../data/Moving_occluded/gps_moving.csv')
 df_statoccl = pd.read_csv('../data/stationary_data_occ/gps.csv')
 
 df_movefree
@@ -79,11 +60,6 @@ for every_element in range (0,len(my_gps_data_utm_e)):
    my_gps_data_utm_e[every_element] = my_gps_data_utm_e[every_element]%10000
 for every_element in range (0,len(my_gps_data_utm_n)):
   my_gps_data_utm_n[every_element] = my_gps_data_utm_n[every_element]%10000
-
-for every_element in range (0,len(my_gps_data_utm_e1)):
-   my_gps_data_utm_e1[every_element] = my_gps_data_utm_e1[every_element]%100
-for every_element in range (0,len(my_gps_data_utm_n1)):
-  my_gps_data_utm_n1[every_element] = my_gps_data_utm_n1[every_element]%100
 
 for every_element in range (0,len(my_gps_data_utm_e2)):
    my_gps_data_utm_e2[every_element] = my_gps_data_utm_e2[every_element]%10000
@@ -129,7 +105,9 @@ ax[1].set(xlabel="Histogram",ylabel="UTM_northing", label='UTM_northing(occ_spac
 ax[1].hist(my_gps_data_utm_n3, bins=100,color='blue',alpha=0.5,label='UTM_northing(occ space)')
 plt.show()
 
-fig,ax = bagpy.create_fig(1)
+fig,ax = plt.subplots(squeeze=False, figsize=(8, 6))
+ax = ax.ravel()
+ax[0].grid(linewidth=0.25)
 ax[0].scatter(x='utm_easting', y = 'utm_northing' ,data = df_movefree, s=.25, c = 'blue', label = 'UTM Coordinates')
 ax[0].set(xlabel="UTM_easting (1 unit = 1m)",ylabel="UTM_northing (1 unit = 1m)")
 plt.axvline(x=6800, c="green", label="ORIGIN : (326800 m,4686500 m)")
@@ -137,7 +115,9 @@ plt.axhline(y=6500, c="green",)
 plt.legend(loc = 'upper right', title = 'WALKING DATA PLOT(free space)',fontsize = 'large')
 plt.show()
 
-fig,ax = bagpy.create_fig(1)
+fig,ax = plt.subplots(squeeze=False, figsize=(8, 6))
+ax = ax.ravel()
+ax[0].grid(linewidth=0.25)
 ax[0].scatter(x='UTM_easting', y = 'UTM_northing',data = df_moveoccl, s=1, c = 'blue',label = 'UTM Coordinates')
 ax[0].set(xlabel="UTM_easting (1 unit = 1m)",ylabel="UTM_northing (1 unit = 1m)")
 # plt.axvline(x=9300, c="green")
@@ -152,7 +132,7 @@ ax[0].set(xlabel="UTM_easting  (1 unit = 1m)",ylabel="UTM_northing (1 unit = 1m)
 
 ax[1].scatter(my_gps_data_utm_e3, my_gps_data_utm_n3, color='green', alpha=0.5, s= 3, label = 'UTM Coordinates(occ)')
 ax[1].set(xlabel="UTM_easting  (1 unit = 1m)",ylabel="UTM_northing  (1 unit = 1m)")
-ax[0].legend(loc = 'lower left', title = 'Stationary PLOT(OCCL space)',fontsize = 'small')
+ax[0].legend(loc = 'lower left', title = 'Stationary PLOT(free space)',fontsize = 'small')
 ax[1].legend(loc = 'lower left', title = 'Stationary PLOT(OCCL space)',fontsize = 'small')
 plt.show()
 
@@ -180,8 +160,8 @@ ax[0].scatter(df_movefree['gps_header.stamp.secs'], df_movefree['altitude'] ,col
 ax[0].set(xlabel="Time in secs",ylabel="Altitude in metres(m")
 ax[1].scatter(df_moveoccl['Header.stamp.secs'], df_moveoccl['Altitude'],color='blue', alpha= 0.5, s= 3, label = 'Altitude vs time while walking')
 ax[1].set(xlabel="Time in secs",ylabel="Altitude in metres(m")
-ax[0].legend(loc = 'upper right', title = 'moving (occl space)',fontsize = 'small')
-ax[1].legend(loc = 'upper right', title = 'Moving(free space)',fontsize = 'small')
+ax[0].legend(loc = 'upper right', title = 'Moving(free space)',fontsize = 'small')
+ax[1].legend(loc = 'upper right', title = 'Moving(occl space)',fontsize = 'small')
 plt.show()
 
 #altitude vs time 
@@ -220,11 +200,11 @@ from numpy.ma.core import append
 #error analysis 
 er_st_freey=[]
 er_st_freex=[]
-for i in my_gps_data_utm_n3:
+for i in my_gps_data_utm_n1:
   #print(i)
   er_st_freey.append(abs(y_coor - i))
 
-for i in my_gps_data_utm_e3:
+for i in my_gps_data_utm_e1:
   #print(i)
   er_st_freex.append(abs(x_coor - i))
 
@@ -235,13 +215,13 @@ from numpy.ma.core import append
 #error analysis 
 er_st_occly=[]
 er_st_occlx=[]
-for i in my_gps_data_utm_n1:
+for i in my_gps_data_utm_n3:
   #print(i)
-  er_st_occly.append(abs((y_coor - i)/1000000))
+  er_st_occly.append(abs(y_coor - i))
 
-for i in my_gps_data_utm_e1:
+for i in my_gps_data_utm_e3:
   #print(i)
-  er_st_occlx.append(abs((x_coor - i)/100000))
+  er_st_occlx.append(abs(x_coor - i))
 
 print(er_st_occlx) 
 print(er_st_occly)
@@ -278,7 +258,6 @@ print("average Eroor in UTM North in stationary(Occl space)", sum(er_st_occly)/l
 
 print(type(my_gps_data_utm_e2))
 
-from prompt_toolkit.shortcuts.dialogs import Label
 import numpy as np
 import math
 import matplotlib.pyplot as plt
@@ -294,7 +273,7 @@ y_pred = reg.predict(x)
 residuals = np.array(y_pred) - np.array(y)
 # Calculate RMSE
 rmse = np.sqrt(np.mean(residuals**2))
-print(math.sqrt(rmse))
+print(rmse)
 # Plot the scatter plot and the line of best fit
 
 plt.scatter(x, y, label = 'Actual UTM cordinates')

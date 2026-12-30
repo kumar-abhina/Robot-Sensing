@@ -1,51 +1,74 @@
-import utm
-import serial
+#!/usr/bin/env python3
+"""Reads $GNGGA sentences from an RTK GNSS receiver and publishes them on /gps."""
+
 import rospy
-from std_msgs.msg import String
-import sys
+import serial
+import utm
+
+from gnss_driver.msg import gps_msg
 
 
-from gps_driver.msg import gps_msg
-rospy.init_node('talker')
-port= rospy.get_param("~port_number")
-
-data= serial.Serial( port= port, baudrate=4800, timeout = 5)
-pub= rospy.Publisher('gps',gps_msg,queue_size=10)
-
-rate = rospy.Rate(10) 
-#a = "GPS1_Frame"
-DATA=gps_msg()
+def to_degrees(value, hemisphere):
+    """NMEA writes ddmm.mmmm or dddmm.mmmm: whole degrees, then minutes."""
+    value = float(value)
+    degrees = value // 100 + (value % 100) / 60
+    return -degrees if hemisphere in ('S', 'W') else degrees
 
 
-while True:  
-    line = data.readline()
-    lne=line.decode('utf-8')
-    splitline = lne.split(',')
+def parse_gga(line):
+    """Values of a $GNGGA sentence, or None for other sentences and for those without a position."""
+    fields = line.strip().split(',')
+    if fields[0] != '$GNGGA' or len(fields) < 10 or '' in fields[1:10]:
+        return None
+    clock = fields[1]  # hhmmss.ss
+    latitude = to_degrees(fields[2], fields[3])
+    longitude = to_degrees(fields[4], fields[5])
+    easting, northing, zone, letter = utm.from_latlon(latitude, longitude)
+    return {
+        'secs': int(clock[:2]) * 3600 + int(clock[2:4]) * 60 + int(clock[4:6]),
+        'nsecs': int(round(float('0' + clock[6:]) * 1e9)),
+        'UTC': clock,
+        'Latitude': latitude,
+        'Longitude': longitude,
+        'fix_quality': int(fields[6]),
+        'HDOP': float(fields[8]),
+        'Altitude': float(fields[9]),
+        'UTM_easting': easting,
+        'UTM_northing': northing,
+        'Zone': zone,
+        'Letter': letter,
+    }
 
-    if (splitline[0] == '$GNGGA') :
-        lat = splitline[2]
-        lon = splitline[4]
-        alti= splitline[8]
 
-        DATA.Latitude= float(lat[ :2])+(float(lat[2: ])/60)
-        DATA.Longitude= (float(lon[ :3])+(float(lon[3: ])/60))*-1
-        
-        lldata = utm.from_latlon(DATA.Latitude,DATA.Longitude)
-        
-        DATA.UTM_easting = lldata[1]
-        DATA.UTM_northing= lldata[0] 
-        DATA.Zone= lldata[2]
-        DATA.Letter= lldata[3]
-        DATA.FIX= int(splitline[6])
-        DATA.Altitude= float(alti)
-        ts=splitline[1]
-        tssec=(float(ts[ :2])*3600)+(float(ts[2:4])*60)+float(ts[4:6])
-        DATA.Header.stamp.secs=int(tssec)
-        tsnsec=float(ts[6:])*10e9
+def to_message(values):
+    message = gps_msg()
+    message.Header.frame_id = 'GPS1_Frame'
+    message.Header.stamp.secs = values['secs']
+    message.Header.stamp.nsecs = values['nsecs']
+    for name in ('UTC', 'Latitude', 'Longitude', 'fix_quality', 'HDOP', 'Altitude',
+                 'UTM_easting', 'UTM_northing', 'Zone', 'Letter'):
+        setattr(message, name, values[name])
+    return message
 
-        DATA.Header.stamp.nsecs=int(tsnsec)
-        DATA.Header.frame_id = 'GPS1_Frame'
-        
-        
-        print('Time-stamp-secs',DATA.Header.stamp.secs,'Time-stamp-nano secs',DATA.Header.stamp.nsecs,'latitude:',DATA.Latitude,'longitude:',DATA.Longitude,'UTM-Easting',DATA.UTM_easting,'UTM-Northing',DATA.UTM_northing,'Altitude',DATA.Altitude,'Zone',DATA.Zone,'Zone Letter',DATA.Letter)
-        pub.publish(DATA)
+
+def main():
+    rospy.init_node('gnss_driver')
+    receiver = serial.Serial(port=rospy.get_param('~port_number'), baudrate=4800, timeout=5)
+    publisher = rospy.Publisher('gps', gps_msg, queue_size=10)
+    while not rospy.is_shutdown():
+        line = receiver.readline().decode('utf-8', errors='replace')
+        try:
+            values = parse_gga(line)
+        except ValueError:
+            rospy.logwarn('Damaged sentence: %s', line.strip())
+            continue
+        if values:
+            rospy.loginfo(values)
+            publisher.publish(to_message(values))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except rospy.ROSInterruptException:
+        pass
