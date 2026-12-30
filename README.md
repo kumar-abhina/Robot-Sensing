@@ -80,6 +80,8 @@ roslaunch lab4_driver driver.launch gps_port:=/dev/ttyUSB0 imu_port:=/dev/ttyUSB
 
 **Animations**: `python animations/make_animations.py`. The street map is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
+**Map**: download [docs/map.html](docs/map.html) and open it in a browser to see the drive and the walks on a street or satellite map. For your own table with latitude and longitude columns: `python animations/draw_path.py map.html "My path=gps.csv"`.
+
 **Tests** of the drivers and the noise analysis, without ROS or a sensor:
 
 ```
