@@ -1,12 +1,11 @@
 # Versions the notebooks were checked with, on Python 3.10
-bagpy
-pandas<2.1
+pandas<2.2
 numpy<1.27
-scipy<1.12
-matplotlib<3.8
-seaborn<0.13
+scipy<1.16
+matplotlib<3.9
+seaborn<0.14
 scikit-learn
 pyproj
-allantools
 ipython
-prompt_toolkit
+utm
+pillow

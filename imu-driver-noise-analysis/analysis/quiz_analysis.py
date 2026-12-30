@@ -7,13 +7,9 @@ Original file is located at
     https://colab.research.google.com/drive/1pJqi7LHRWCa6vnE2dvZBrOOUt-BH83y6
 """
 
-# pip install bagpy
-# pip install allantools
 from IPython.display import clear_output
 clear_output()
 
-import bagpy
-from bagpy import bagreader
 import pandas as pd
 import seaborn as sea
 import matplotlib.pyplot as plt
@@ -21,15 +17,11 @@ from mpl_toolkits import mplot3d
 import numpy as np
 import sys
 from scipy import stats
-import allantools
-import allantools
 import math
 import seaborn as sns
 
-imu_bag = bagreader("../data/Abhinav.bag")
-imu_free = imu_bag.message_by_topic('/imu')
 
-df_imu_free = pd.read_csv("../data/Abhinav/imu.csv",sep=',')
+df_imu_free = pd.read_csv("../data/Abhinav/imu.csv.gz")
 
 df_imu_free.head()
 time=[]
@@ -69,7 +61,6 @@ ang_acc_z = df_imu_free['angular_velocity.z'].tolist()
 
 print(type(time), type(ang_acc_x))
 
-from prompt_toolkit.shortcuts.dialogs import Label
 fig, ax = plt.subplots(figsize=(20,7))
 
 plt.plot(time, ang_acc_x, label = "Orientation_x")
@@ -90,7 +81,6 @@ lin_acc_x = df_imu_free['linear_acceleration.x'].tolist()
 lin_acc_y = df_imu_free['linear_acceleration.y'].tolist()
 lin_acc_z = df_imu_free['linear_acceleration.z'].tolist()
 
-from prompt_toolkit.shortcuts.dialogs import Label
 fig, ax = plt.subplots(figsize=(20,7))
 
 plt.plot(time, lin_acc_x, label = "Accel_x")
@@ -108,7 +98,6 @@ plt.grid(False)
 plt.legend()
 plt.show()
 
-from prompt_toolkit.shortcuts.dialogs import Label
 fig, ax = plt.subplots(figsize=(20,7))
 
 plt.plot(time,roll, label = "Gyro_x")
@@ -143,6 +132,6 @@ plt.figure(figsize=(10,7), dpi= 80)
 sns.distplot(ang_acc_x, color="red", label="Angular velocity (rad/sec)", **kwargs)
 plt.legend();
 
-print("Mean is", np.mean(lin_acc_x))
-print("Median is", np.mean(lin_acc_x))
-print("Standarad Deviation is", np.mean(lin_acc_x))
+print("Mean is", statistics.mean(ang_acc_x))
+print("Median is", statistics.median(ang_acc_x))
+print("Standard Deviation is", statistics.stdev(ang_acc_x))

@@ -1,5 +1,6 @@
 __pycache__/
 .ipynb_checkpoints/
-# folders that bagpy writes next to a recording
-gps-imu-dead-reckoning/data/data_driving/
-imu-driver-noise-analysis/data/Abhinav/
+# uncompressed tables that bagpy writes; the repo keeps the .csv.gz files
+gps-imu-dead-reckoning/data/data_driving/*.csv
+imu-driver-noise-analysis/data/Abhinav/*.csv
+animations/tiles/
